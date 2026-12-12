@@ -48,7 +48,7 @@
       <li>Kom tilbage til beskeden, og tryk på linket igen.</li>
       <li>Tryk på knappen igen, og tryk <b>Accepter</b> og <b>Installer</b> i TestFlight.</li>
       <li>Åbn High5, og log ind med din mail.</li>
-      <li>Tryk <b>Tillad</b>, når iPhone spørger om at indsætte. Så er koden udfyldt.</li>
+      <li>Tryk <b>Tillad</b>, når iPhone spørger om at indsætte. Så er koden udfyldt<span id="withCh" hidden>, og du får udfordringen</span>.</li>
     </ol>
     <p class="sub" style="margin-top:14px">Virker det ikke, så tryk på "Har du en invitationskode?" i appen og skriv koden.</p>
     <a class="link" id="open" href="#">Har du allerede High5? Åbn den her</a>
@@ -66,12 +66,17 @@
   var q = new URLSearchParams(location.search);
   var k = (q.get('k') || '').toUpperCase();
   var fra = (q.get('fra') || '').trim().split(/\s+/)[0].slice(0, 30);
-  if (fra) document.getElementById('title').textContent = fra + ' har inviteret dig til High5 - Progress';
+  // u = en udfordring, der følger med invitationen
+  var u = (q.get('u') || '').toUpperCase();
+  if (!/^[A-HJ-NP-Z2-9]{8}$/.test(u)) u = '';
+  if (u) document.getElementById('title').textContent = (fra || 'En ven') + ' har udfordret dig i High5 - Progress';
+  else if (fra) document.getElementById('title').textContent = fra + ' har inviteret dig til High5 - Progress';
   document.getElementById('get').href = APP_LINK;
   if (/^[A-HJ-NP-Z2-9]{6}$/.test(k)) {
     document.getElementById('withCode').hidden = false;
     document.getElementById('code').textContent = k;
-    document.getElementById('open').href = 'high5progress://invite?k=' + k;
+    if (u) document.getElementById('withCh').hidden = false;
+    document.getElementById('open').href = 'high5progress://invite?k=' + k + (u ? '&u=' + u : '');
     document.getElementById('go').onclick = function () {
       // Hele linket kopieres: appen finder koden i det, når den åbnes første gang
       var go = function () { location.href = APP_LINK; };
